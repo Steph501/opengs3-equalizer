@@ -3,10 +3,10 @@ use serde::{Deserialize, Serialize};
 pub const NOMBRE_DE_BANDES: usize = 10;
 pub const FREQUENCES_EN_HERTZ: [f64; NOMBRE_DE_BANDES] =
     [32.0, 64.0, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0, 16000.0];
-pub const PUISSANCE_MINIMALE: f64 = -12.0;
-pub const PUISSANCE_MAXIMALE: f64 = 9.0;
-pub const BANDE_MINIMALE: f64 = -12.0;
-pub const BANDE_MAXIMALE: f64 = 12.0;
+pub const PUISSANCE_MINIMALE: f64 = -36.0;
+pub const PUISSANCE_MAXIMALE: f64 = 20.0;
+pub const BANDE_MINIMALE: f64 = -36.0;
+pub const BANDE_MAXIMALE: f64 = 36.0;
 
 /// Ce que l'utilisateur règle, en décibels.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -26,7 +26,7 @@ impl Default for Reglage {
 }
 
 impl Reglage {
-    /// Ramène chaque valeur dans les limites qui protègent la barre.
+    /// Ramène chaque valeur dans les limites des curseurs.
     pub fn borner(&self) -> Reglage {
         Reglage {
             puissance: self.puissance.clamp(PUISSANCE_MINIMALE, PUISSANCE_MAXIMALE),
