@@ -1,5 +1,5 @@
 [package]
-name = "reglage-barre-son"
+name = "opengs3-equalizer"
 version = "1.0.0"
 authors = ["Stéphane Mallet"]
 description = "Règle la puissance et le timbre d'une barre de son Sound Blaster GS3"
@@ -7,7 +7,7 @@ license = "GPL-3.0-or-later"
 edition = "2021"
 
 [lib]
-name = "reglage_barre_son"
+name = "opengs3_equalizer"
 
 [features]
 default = ["custom-protocol"]

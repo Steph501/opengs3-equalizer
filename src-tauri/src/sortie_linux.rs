@@ -93,7 +93,7 @@ fn chercher_numero_de_carte() -> Option<String> {
 fn decrire_regle_permanente(traitement: &str) -> String {
     let traitement_entre_guillemets = json!(traitement);
     format!(
-        r#"# Écrit par « Réglage de la barre ». Le supprimer annule le réglage au prochain démarrage.
+        r#"# Écrit par « OpenGS3 Equalizer ». Le supprimer annule le réglage au prochain démarrage.
 monitor.alsa.rules = [
   {{ matches = [ {{ device.name = "~{NOM_DE_LA_CARTE}.*" }} ]
     actions = {{ update-props = {{ api.alsa.soft-mixer = true }} }} }}

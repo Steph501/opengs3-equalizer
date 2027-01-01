@@ -1,4 +1,4 @@
-# Réglage de la barre
+# OpenGS3 Equalizer
 
 Règle la puissance et le timbre d'une barre de son Sound Blaster GS3, et rend ce réglage permanent. Linux avec PipeWire et WirePlumber pour l'instant. Logiciel indépendant, sans lien avec Creative.
 

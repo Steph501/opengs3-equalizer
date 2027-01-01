@@ -4,7 +4,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-const DOSSIER_DE_L_APPLICATION: &str = "reglage-barre-son";
+const DOSSIER_DE_L_APPLICATION: &str = "opengs3-equalizer";
 const REGLAGE_COURANT: &str = "reglage.json";
 const REGLAGE_PRECEDENT: &str = "precedent.json";
 
