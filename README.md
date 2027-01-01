@@ -2,17 +2,20 @@
 
 Is your Creative Sound Blaster GS3 soundbar too quiet, thin or tinny on Linux? This unofficial equalizer makes it louder at low volume and lets you shape its tone with ten bands. Your settings are permanent, and nothing has to keep running.
 
-![OpenGS3 Equalizer window: a power slider and ten equalizer bands from 32 Hz to 16 kHz](docs/screenshot.png)
+![OpenGS3 Equalizer window: a list of profiles, a power slider and ten equalizer bands from 32 Hz to 16 kHz](docs/screenshot.png)
 
 - **Power**: more or less sound, without moving the computer volume.
 - **Tone**: ten bands, from 32 Hz to 16 kHz, heard as you move them.
+- **Profiles**: RnB, Rock, Jazz, Podcast and others are built in, and you can keep your own under a name.
 - **Only the soundbar**: your headphones and other outputs are left alone.
 
 It only works with this soundbar, over USB, with PipeWire and WirePlumber. Independent software, not affiliated with Creative.
 
 ## Use
 
-Move a slider to hear the change at once. **Save** makes it permanent; closing the window without saving brings your saved settings back. Above 60 % of the computer volume or so, loud passages may crackle.
+Move a slider to hear the change at once. **Save** makes it permanent; closing the window without saving brings your saved settings back. Choosing a built-in profile changes the tone and leaves the power alone. **Keep as profile…** stores the power and the tone under a name.
+
+Above 60 % of the computer volume or so, loud passages may crackle.
 
 Tested on Debian 13 (GNOME, PipeWire 1.4, WirePlumber 0.5) with one soundbar. Reports from other systems are welcome.
 
@@ -84,9 +87,12 @@ Not supported yet. The window would work there, but the part that changes the so
 - `interface/`: the window (HTML, CSS, JavaScript).
 - `src-tauri/src/reglage.rs`: the settings and their limits.
 - `src-tauri/src/filtre.rs`: the sound processing.
-- `src-tauri/src/memoire.rs`: saved and previous settings.
+- `src-tauri/src/profils.rs`: the built-in profiles and yours.
+- `src-tauri/src/memoire.rs`: saved settings, previous settings and your profiles.
 - `src-tauri/src/sortie_linux.rs`: everything specific to Linux.
 
 ## License
 
 GNU GPL 3 or later. By Stéphane Mallet, coded with Claude Code.
+
+Most built-in profiles come from the eight-band curves of Soundcore headphones, as listed in [OpenSCQ30](https://github.com/Oppzippy/OpenSCQ30) (GPL 3), recalculated for ten bands.

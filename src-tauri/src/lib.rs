@@ -1,10 +1,12 @@
 mod filtre;
 mod memoire;
+mod profils;
 mod reglage;
 #[cfg(target_os = "linux")]
 #[path = "sortie_linux.rs"]
 mod sortie;
 
+use profils::{ProfilFourni, ProfilsPersonnels, PROFILS_FOURNIS};
 use reglage::Reglage;
 use serde::Serialize;
 use std::{
@@ -28,6 +30,8 @@ struct Etat {
     frequences: [f64; reglage::NOMBRE_DE_BANDES],
     limites_puissance: [f64; 2],
     limites_bande: [f64; 2],
+    profils_fournis: &'static [ProfilFourni],
+    profils_personnels: ProfilsPersonnels,
 }
 
 /// Donne l'état de la barre et le réglage enregistré.
@@ -78,6 +82,18 @@ fn revenir_au_precedent(application: AppHandle, essai: State<EssaiEnCours>) -> R
     enregistrer(application, precedent, essai)
 }
 
+/// Garde le réglage affiché sous un nom, sans changer le son.
+#[tauri::command(async)]
+fn garder_profil(application: AppHandle, nom: String, reglage: Reglage) -> Result<ProfilsPersonnels, String> {
+    profils::garder_profil(&situer_configuration(&application)?, &nom, &reglage)
+}
+
+/// Supprime un profil de l'utilisateur, sans changer le son.
+#[tauri::command(async)]
+fn supprimer_profil(application: AppHandle, nom: String) -> Result<ProfilsPersonnels, String> {
+    profils::supprimer_profil(&situer_configuration(&application)?, &nom)
+}
+
 /// Réunit ce que la fenêtre doit afficher.
 fn decrire_etat(configuration: &Path, barre_presente: bool) -> Result<Etat, String> {
     Ok(Etat {
@@ -87,6 +103,8 @@ fn decrire_etat(configuration: &Path, barre_presente: bool) -> Result<Etat, Stri
         frequences: reglage::FREQUENCES_EN_HERTZ,
         limites_puissance: [reglage::PUISSANCE_MINIMALE, reglage::PUISSANCE_MAXIMALE],
         limites_bande: [reglage::BANDE_MINIMALE, reglage::BANDE_MAXIMALE],
+        profils_fournis: &PROFILS_FOURNIS,
+        profils_personnels: memoire::lire_profils(configuration)?,
     })
 }
 
@@ -117,7 +135,15 @@ fn faire_entendre_reglage_enregistre(configuration: &Path, barre: &sortie::Barre
 pub fn ouvrir_application() {
     tauri::Builder::default()
         .manage(EssaiEnCours::default())
-        .invoke_handler(tauri::generate_handler![lire_etat, essayer, enregistrer, annuler_essai, revenir_au_precedent])
+        .invoke_handler(tauri::generate_handler![
+            lire_etat,
+            essayer,
+            enregistrer,
+            annuler_essai,
+            revenir_au_precedent,
+            garder_profil,
+            supprimer_profil
+        ])
         .on_window_event(|fenetre, evenement| {
             if let WindowEvent::CloseRequested { .. } = evenement {
                 if let Err(erreur) = abandonner_essai(fenetre) {

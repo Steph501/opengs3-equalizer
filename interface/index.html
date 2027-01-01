@@ -8,6 +8,21 @@
 </head>
 <body>
   <main>
+    <section class="profils" aria-labelledby="titre-profil">
+      <h2 id="titre-profil">Profile
+        <button type="button" class="aide" aria-label="Help about profiles" aria-describedby="aide-profil">?</button>
+        <span role="tooltip" id="aide-profil">A built-in profile changes the tone and leaves the power alone. Your own profiles keep both. Click Save to make a profile permanent.</span>
+      </h2>
+      <div class="ligne">
+        <select id="profil" aria-labelledby="titre-profil" disabled>
+          <option value="" disabled>Unnamed settings</option>
+          <optgroup label="My profiles" id="profils-personnels"></optgroup>
+          <optgroup label="Built-in" id="profils-fournis"></optgroup>
+        </select>
+        <button type="button" id="nommer-profil" disabled>Keep as profile…</button>
+        <button type="button" id="supprimer-profil" disabled>Delete profile</button>
+      </div>
+    </section>
     <section class="puissance" aria-labelledby="titre-puissance">
       <h1 id="titre-puissance">Power
         <button type="button" class="aide" aria-label="Help about power" aria-describedby="aide-puissance">?</button>
@@ -44,6 +59,15 @@
     </dl>
     <p class="mention">Independent software, not affiliated with Creative.</p>
     <form method="dialog"><button class="principal">Close</button></form>
+  </dialog>
+  <dialog id="nom-du-profil" aria-labelledby="titre-nom">
+    <form method="dialog">
+      <h2 id="titre-nom">Keep as profile</h2>
+      <label>Name <input type="text" id="nom" maxlength="40" required autocomplete="off"></label>
+      <p class="mention">The same name as one of your profiles replaces it.</p>
+      <button type="submit" value="annuler" formnovalidate>Cancel</button>
+      <button type="submit" value="garder" class="principal">Keep</button>
+    </form>
   </dialog>
   <template id="modele-bande">
     <label class="bande">

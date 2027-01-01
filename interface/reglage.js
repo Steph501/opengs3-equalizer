@@ -8,8 +8,16 @@ const boutonEnregistrer = document.getElementById('enregistrer');
 const boutonRevenir = document.getElementById('revenir');
 const message = document.getElementById('message');
 const fenetreAPropos = document.getElementById('a-propos');
+const listeProfils = document.getElementById('profil');
+const boutonNommer = document.getElementById('nommer-profil');
+const boutonSupprimer = document.getElementById('supprimer-profil');
+const fenetreNom = document.getElementById('nom-du-profil');
+const champNom = document.getElementById('nom');
+let profilsFournis = [];
+let profilsPersonnels = {};
 let minuterieEssai = null;
 let reglageModifie = false;
+let nombreDeDeplacements = 0;
 let travailEnCours = Promise.resolve();
 
 /** Écrit un gain avec son signe. */
@@ -54,6 +62,89 @@ function ecrireValeurs() {
   }
 }
 
+/** Crée le choix d'un profil dans la liste. */
+function creerChoix(origine, nom) {
+  const choix = new Option(nom, `${origine}:${nom}`);
+  choix.dataset.nom = nom;
+  return choix;
+}
+
+/** Remplit la liste avec les profils de l'utilisateur et ceux fournis. */
+function listerProfils() {
+  const personnels = Object.keys(profilsPersonnels).map((nom) => creerChoix('personnel', nom));
+  document.getElementById('profils-personnels').replaceChildren(...personnels);
+  document.getElementById('profils-fournis').replaceChildren(...profilsFournis.map(({ nom }) => creerChoix('fourni', nom)));
+}
+
+/** Dit si deux timbres ont les mêmes dix valeurs. */
+function memesBandes(bandes, autresBandes) {
+  return bandes.every((gain, rang) => gain === autresBandes[rang]);
+}
+
+/** Trouve le profil qui correspond aux curseurs, ou rien. */
+function reconnaitreProfil({ puissance, bandes }) {
+  const personnel = Object.entries(profilsPersonnels)
+    .find(([, profil]) => profil.puissance === puissance && memesBandes(profil.bandes, bandes));
+  if (personnel) {
+    return `personnel:${personnel[0]}`;
+  }
+  const fourni = profilsFournis.find((profil) => memesBandes(profil.bandes, bandes));
+  return fourni ? `fourni:${fourni.nom}` : '';
+}
+
+/** Montre dans la liste le profil qui correspond aux curseurs. */
+function montrerProfil() {
+  listeProfils.value = reconnaitreProfil(lireReglageAffiche());
+  boutonSupprimer.disabled = !listeProfils.value.startsWith('personnel:');
+}
+
+/** Place tous les curseurs sur un réglage. */
+function placerReglage({ puissance, bandes }) {
+  curseurPuissance.value = puissance;
+  listerCurseursDeBande().forEach((curseur, rang) => { curseur.value = bandes[rang]; });
+}
+
+/** Fait entendre le profil choisi ; un profil fourni garde la puissance affichée. */
+function choisirProfil() {
+  const nom = listeProfils.selectedOptions[0].dataset.nom;
+  const personnel = listeProfils.value.startsWith('personnel:');
+  const bandes = personnel ? null : profilsFournis.find((profil) => profil.nom === nom).bandes;
+  placerReglage(personnel ? profilsPersonnels[nom] : { puissance: curseurPuissance.value, bandes });
+  prevoirEssai();
+}
+
+/** Demande un changement des profils, puis met la liste à jour. */
+async function changerProfils(commande, parametres, confirmation) {
+  try {
+    profilsPersonnels = await demander(commande, parametres);
+    listerProfils();
+    montrerProfil();
+    message.textContent = confirmation;
+  } catch (erreur) {
+    message.textContent = erreur;
+  }
+}
+
+/** Ouvre la demande de nom, avec celui du profil personnel affiché. */
+function demanderNom() {
+  champNom.value = listeProfils.value.startsWith('personnel:') ? listeProfils.selectedOptions[0].dataset.nom : '';
+  fenetreNom.returnValue = '';
+  fenetreNom.showModal();
+  champNom.focus();
+}
+
+/** Garde le réglage affiché sous le nom donné. */
+function garderProfil() {
+  if (fenetreNom.returnValue === 'garder') {
+    changerProfils('garder_profil', { nom: champNom.value, reglage: lireReglageAffiche() }, 'Profile kept.');
+  }
+}
+
+/** Supprime le profil affiché ; le son et les curseurs ne bougent pas. */
+function supprimerProfil() {
+  changerProfils('supprimer_profil', { nom: listeProfils.selectedOptions[0].dataset.nom }, 'Profile deleted. The sound has not changed.');
+}
+
 /** Affiche l'état renvoyé par l'application. */
 function afficherEtat(etat) {
   if (!zoneBandes.children.length) {
@@ -61,9 +152,15 @@ function afficherEtat(etat) {
   }
   placerCurseur(curseurPuissance, etat.limites_puissance, etat.reglage.puissance);
   listerCurseursDeBande().forEach((curseur, rang) => placerCurseur(curseur, etat.limites_bande, etat.reglage.bandes[rang]));
+  profilsFournis = etat.profils_fournis;
+  profilsPersonnels = etat.profils_personnels;
+  listerProfils();
+  montrerProfil();
   ecrireValeurs();
   reglageModifie = false;
   boutonEnregistrer.disabled = !etat.barre_presente;
+  listeProfils.disabled = !etat.barre_presente;
+  boutonNommer.disabled = false;
   boutonRevenir.disabled = !etat.barre_presente || !etat.retour_possible;
 }
 
@@ -86,18 +183,24 @@ async function essayerReglageAffiche() {
 /** Attend une pause du curseur avant de faire entendre le réglage. */
 function prevoirEssai() {
   ecrireValeurs();
+  montrerProfil();
   reglageModifie = true;
+  nombreDeDeplacements += 1;
   boutonRevenir.disabled = boutonEnregistrer.disabled;
   clearTimeout(minuterieEssai);
   minuterieEssai = setTimeout(essayerReglageAffiche, DELAI_AVANT_ESSAI);
 }
 
-/** Lance une commande et affiche le réglage qui en résulte. */
+/** Lance une commande et affiche le réglage qui en résulte, sauf si un curseur a bougé entre-temps. */
 async function afficherResultat(commande, parametres, confirmation) {
   clearTimeout(minuterieEssai);
+  const deplacementsAuDepart = nombreDeDeplacements;
   try {
-    afficherEtat(await demander(commande, parametres));
-    message.textContent = confirmation;
+    const etat = await demander(commande, parametres);
+    if (nombreDeDeplacements === deplacementsAuDepart) {
+      afficherEtat(etat);
+      message.textContent = confirmation;
+    }
   } catch (erreur) {
     message.textContent = erreur;
   }
@@ -128,7 +231,12 @@ async function ouvrirAPropos() {
   fenetreAPropos.showModal();
 }
 
-document.addEventListener('input', prevoirEssai);
+curseurPuissance.addEventListener('input', prevoirEssai);
+zoneBandes.addEventListener('input', prevoirEssai);
+listeProfils.addEventListener('change', choisirProfil);
+boutonNommer.addEventListener('click', demanderNom);
+fenetreNom.addEventListener('close', garderProfil);
+boutonSupprimer.addEventListener('click', supprimerProfil);
 document.getElementById('ouvrir-a-propos').addEventListener('click', ouvrirAPropos);
 boutonEnregistrer.addEventListener('click', () => afficherResultat('enregistrer', { reglage: lireReglageAffiche() }, 'Settings saved.'));
 boutonRevenir.addEventListener('click', revenir);
