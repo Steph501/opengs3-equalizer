@@ -10,11 +10,67 @@ Move a slider to hear the change at once. **Save** makes it permanent; closing t
 
 Tested on Debian 13 (GNOME, PipeWire 1.4, WirePlumber 0.5) with one soundbar. Reports from other systems are welcome.
 
-To remove the settings, delete `~/.config/wireplumber/wireplumber.conf.d/51-barre-gs3.conf`, lower the volume, then run `systemctl --user restart wireplumber`.
+## Install on Linux
 
-## Build
+There is no package to download yet: you build the program from source with the commands below. The soundbar must be connected over USB, and your system must use PipeWire 1.4 or later and WirePlumber 0.5 or later: these are the versions it was tested with, and older ones may not work. Check yours with `pipewire --version` and `wireplumber --version`.
 
-Install Rust, `libwebkit2gtk-4.1-dev` and `librsvg2-dev`, then run `cargo build --release` in `src-tauri`. The program is `src-tauri/target/release/opengs3-equalizer`.
+1. Install the tools.
+
+   Debian 13 (tested), or an Ubuntu recent enough to have these versions (not tested):
+
+   ```sh
+   sudo apt install git build-essential rustup libwebkit2gtk-4.1-dev librsvg2-dev alsa-utils pipewire-bin
+   rustup default stable
+   ```
+
+   Fedora (not tested):
+
+   ```sh
+   sudo dnf install git gcc rust cargo webkit2gtk4.1-devel librsvg2-devel alsa-utils pipewire-utils
+   ```
+
+   Arch Linux (not tested):
+
+   ```sh
+   sudo pacman -S --needed git base-devel rust webkit2gtk-4.1 librsvg alsa-utils pipewire
+   ```
+
+2. Download and build.
+
+   ```sh
+   git clone https://github.com/Steph501/opengs3-equalizer.git
+   cd opengs3-equalizer
+   cargo build --release --manifest-path src-tauri/Cargo.toml
+   ```
+
+3. Add it to your applications menu.
+
+   ```sh
+   sudo install -Dm755 src-tauri/target/release/opengs3-equalizer /usr/local/bin/opengs3-equalizer
+   sudo install -Dm644 opengs3-equalizer.desktop /usr/local/share/applications/opengs3-equalizer.desktop
+   sudo install -Dm644 src-tauri/icons/icon.png /usr/local/share/icons/hicolor/128x128/apps/opengs3-equalizer.png
+   ```
+
+4. Open **OpenGS3 Equalizer** from the menu and click **Save**. The first save restarts the sound manager, so the sound stops for a moment.
+
+To update, run `git pull`, then steps 2 (last line) and 3 again.
+
+## Uninstall
+
+```sh
+sudo rm /usr/local/bin/opengs3-equalizer /usr/local/share/applications/opengs3-equalizer.desktop /usr/local/share/icons/hicolor/128x128/apps/opengs3-equalizer.png
+```
+
+To go back to the original sound as well, lower the volume first, because the soundbar stays at full internal volume, then run:
+
+```sh
+rm ~/.config/wireplumber/wireplumber.conf.d/51-barre-gs3.conf
+systemctl --user restart wireplumber
+```
+
+## Windows and macOS
+
+Not supported yet. The window would work there, but the part that changes the sound only exists for Linux.
 
 ## Folders
 

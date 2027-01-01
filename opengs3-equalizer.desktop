@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=OpenGS3 Equalizer
+Comment=Unofficial equalizer for the Sound Blaster GS3 soundbar
+Exec=opengs3-equalizer
+Icon=opengs3-equalizer
+Categories=AudioVideo;Audio;
