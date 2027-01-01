@@ -11,7 +11,10 @@ const CORRECTION_DE_LA_GS3: [(&str, f64, f64, f64); 5] = [
     ("bq_peaking", 3000.0, 1.0, -4.0),
     ("bq_highshelf", 8000.0, 0.7, -2.0),
 ];
-const CANAUX: [&str; 2] = ["gauche", "droite"];
+/// Suffixes des noms de filtre : gauche et droite.
+const CANAUX: [&str; 2] = ["g", "d"];
+/// PipeWire refuse sans le dire un traitement plus long ; les noms de filtre restent donc courts.
+const LONGUEUR_ACCEPTEE_PAR_PIPEWIRE: usize = 4000;
 
 /// Un filtre tel que PipeWire le décrit.
 struct Filtre {
@@ -23,40 +26,44 @@ struct Filtre {
 }
 
 /// Décrit pour PipeWire tout le traitement du son correspondant à un réglage.
-pub fn decrire_traitement(reglage: &Reglage) -> String {
+pub fn decrire_traitement(reglage: &Reglage) -> Result<String, String> {
     let filtres = lister_filtres(reglage);
     let amplification = convertir_decibels_en_facteur(PUISSANCE_DE_BASE + reglage.puissance);
     let mut noeuds = Vec::new();
     let mut liens = Vec::new();
     for canal in CANAUX {
-        noeuds.push(decrire_amplification(canal, amplification));
-        let mut precedent = format!("puissance_{canal}");
+        noeuds.push(format!("{{type=builtin name=puissance{canal} label=linear control={{Mult={amplification:.4}}}}}"));
+        let mut precedent = format!("puissance{canal}");
         for filtre in &filtres {
-            let nom_sur_ce_canal = format!("{}_{canal}", filtre.nom);
+            let nom_sur_ce_canal = format!("{}{canal}", filtre.nom);
             noeuds.push(decrire_filtre(filtre, &nom_sur_ce_canal));
-            liens.push(format!("{{ output = \"{precedent}:Out\" input = \"{nom_sur_ce_canal}:In\" }}"));
+            liens.push(format!("{{output=\"{precedent}:Out\" input=\"{nom_sur_ce_canal}:In\"}}"));
             precedent = nom_sur_ce_canal;
         }
     }
     let dernier_filtre = &filtres[filtres.len() - 1].nom;
-    format!(
-        "{{ nodes = [ {} ] links = [ {} ] inputs = [ \"puissance_gauche:In\" \"puissance_droite:In\" ] outputs = [ \"{dernier_filtre}_gauche:Out\" \"{dernier_filtre}_droite:Out\" ] }}",
+    let traitement = format!(
+        "{{nodes=[{}] links=[{}] inputs=[\"puissanceg:In\" \"puissanced:In\"] outputs=[\"{dernier_filtre}g:Out\" \"{dernier_filtre}d:Out\"]}}",
         noeuds.join(" "),
         liens.join(" ")
-    )
+    );
+    if traitement.len() > LONGUEUR_ACCEPTEE_PAR_PIPEWIRE {
+        return Err("Ce réglage est trop long pour PipeWire.".into());
+    }
+    Ok(traitement)
 }
 
 /// Réunit la correction de la barre et les dix bandes de l'utilisateur.
 fn lister_filtres(reglage: &Reglage) -> Vec<Filtre> {
     let correction = CORRECTION_DE_LA_GS3.iter().enumerate().map(|(rang, &(genre, frequence, largeur, gain))| Filtre {
-        nom: format!("correction{rang}"),
+        nom: format!("c{rang}"),
         genre,
         frequence,
         largeur,
         gain,
     });
-    let bandes = FREQUENCES_EN_HERTZ.iter().zip(reglage.bandes).map(|(&frequence, gain)| Filtre {
-        nom: format!("bande{frequence}"),
+    let bandes = FREQUENCES_EN_HERTZ.iter().zip(reglage.bandes).enumerate().map(|(rang, (&frequence, gain))| Filtre {
+        nom: format!("b{rang}"),
         genre: "bq_peaking",
         frequence,
         largeur: LARGEUR_D_UNE_BANDE,
@@ -65,15 +72,10 @@ fn lister_filtres(reglage: &Reglage) -> Vec<Filtre> {
     correction.chain(bandes).collect()
 }
 
-/// Décrit l'étage de puissance d'un canal.
-fn decrire_amplification(canal: &str, amplification: f64) -> String {
-    format!("{{ type = builtin name = puissance_{canal} label = linear control = {{ Mult = {amplification:.4} Add = 0.0 }} }}")
-}
-
 /// Décrit un filtre sur un canal.
 fn decrire_filtre(filtre: &Filtre, nom: &str) -> String {
     format!(
-        "{{ type = builtin name = {nom} label = {} control = {{ Freq = {:.1} Q = {:.2} Gain = {:.2} }} }}",
+        "{{type=builtin name={nom} label={} control={{Freq={:.1} Q={:.2} Gain={:.2}}}}}",
         filtre.genre, filtre.frequence, filtre.largeur, filtre.gain
     )
 }

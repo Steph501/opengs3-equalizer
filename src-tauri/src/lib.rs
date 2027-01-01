@@ -45,7 +45,7 @@ fn lire_etat(application: AppHandle) -> Result<Etat, String> {
 fn essayer(reglage: Reglage, essai: State<EssaiEnCours>) -> Result<(), String> {
     let barre = sortie::chercher_barre()?.ok_or(BARRE_ABSENTE)?;
     essai.0.store(true, Ordering::SeqCst);
-    sortie::faire_entendre(&barre, &filtre::decrire_traitement(&reglage.borner()))
+    sortie::faire_entendre(&barre, &filtre::decrire_traitement(&reglage.borner())?)
 }
 
 /// Enregistre un réglage et le rend permanent.
@@ -54,7 +54,7 @@ fn enregistrer(application: AppHandle, reglage: Reglage, essai: State<EssaiEnCou
     let configuration = situer_configuration(&application)?;
     let barre = sortie::chercher_barre()?.ok_or(BARRE_ABSENTE)?;
     let reglage = reglage.borner();
-    sortie::rendre_permanent(&configuration, &barre, &filtre::decrire_traitement(&reglage))?;
+    sortie::rendre_permanent(&configuration, &barre, &filtre::decrire_traitement(&reglage)?)?;
     memoire::remplacer_reglage(&configuration, &reglage)?;
     essai.0.store(false, Ordering::SeqCst);
     decrire_etat(&configuration, true)
@@ -93,7 +93,7 @@ fn abandonner_essai(fenetre: &Window) -> Result<(), String> {
     }
     let enregistre = memoire::lire_reglage_courant(&situer_configuration(fenetre.app_handle())?)?;
     match sortie::chercher_barre()? {
-        Some(barre) => sortie::faire_entendre(&barre, &filtre::decrire_traitement(&enregistre)),
+        Some(barre) => sortie::faire_entendre(&barre, &filtre::decrire_traitement(&enregistre)?),
         None => Ok(()),
     }
 }
