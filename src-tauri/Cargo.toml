@@ -1,6 +1,6 @@
 [package]
 name = "opengs3-equalizer"
-version = "1.0.0"
+version = "1.1.0"
 authors = ["Stéphane Mallet"]
 description = "Unofficial equalizer for the Creative Sound Blaster GS3 soundbar on Linux"
 license = "GPL-3.0-or-later"
