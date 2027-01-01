@@ -27,11 +27,24 @@
       <div class="reperes" aria-hidden="true"><span>Grave</span><span>Aigu</span></div>
     </section>
     <footer>
+      <button type="button" id="ouvrir-a-propos" class="aide" aria-label="À propos">i</button>
       <p id="message" role="status"></p>
       <button type="button" id="revenir" disabled>Revenir au réglage précédent</button>
       <button type="button" id="enregistrer" class="principal" disabled>Enregistrer</button>
     </footer>
   </main>
+  <dialog id="a-propos" aria-labelledby="titre-a-propos">
+    <h2 id="titre-a-propos">Réglage de la barre</h2>
+    <p>Version <span id="version"></span></p>
+    <p>Puissance et timbre de la barre de son Sound Blaster GS3, sous Linux.</p>
+    <dl>
+      <dt>Auteur</dt><dd>Stéphane Mallet</dd>
+      <dt>Développement</dt><dd>Codé avec Claude Code</dd>
+      <dt>Licence</dt><dd>Logiciel libre, GNU GPL 3 ou ultérieure</dd>
+    </dl>
+    <p class="mention">Logiciel indépendant, sans lien avec Creative.</p>
+    <form method="dialog"><button class="principal">Fermer</button></form>
+  </dialog>
   <template id="modele-bande">
     <label class="bande">
       <output></output>

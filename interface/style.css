@@ -45,3 +45,11 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
 .aide { width: 1.5rem; height: 1.5rem; padding: 0; margin-left: .25rem; border-radius: 50%; font-size: .875rem; line-height: 1; }
 [role=tooltip] { display: none; position: absolute; z-index: 1; top: 2rem; left: 0; max-width: 24rem; padding: .6rem .8rem; border-radius: .5rem; background: var(--texte); color: var(--fond); font-size: .9rem; font-weight: 400; }
 .aide:hover + [role=tooltip], .aide:focus-visible + [role=tooltip] { display: block; }
+dialog { width: min(26rem, 90vw); padding: calc(var(--espace) * 1.5); border: 1px solid var(--bordure); border-radius: .75rem; background: var(--surface); color: var(--texte); }
+dialog::backdrop { background: rgb(0 0 0 / .55); }
+dialog p { margin: 0 0 .75rem; }
+dialog dl { display: grid; grid-template-columns: auto 1fr; gap: .4rem var(--espace); margin: 0 0 .75rem; }
+dialog dt, .mention { color: var(--discret); }
+dialog dd { margin: 0; }
+dialog form { text-align: right; }
+#ouvrir-a-propos { flex: none; margin: 0; font-weight: 600; }

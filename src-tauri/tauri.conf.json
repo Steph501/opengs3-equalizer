@@ -1,6 +1,5 @@
 {
   "productName": "Réglage de la barre",
-  "version": "0.1.0",
   "identifier": "org.reglagebarreson.application",
   "build": { "frontendDist": "../interface" },
   "app": {

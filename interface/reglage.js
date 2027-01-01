@@ -1,4 +1,5 @@
 const { invoke } = window.__TAURI__.core;
+const { getVersion } = window.__TAURI__.app;
 const DELAI_AVANT_ESSAI = 120;
 const curseurPuissance = document.getElementById('puissance');
 const valeurPuissance = document.getElementById('valeur-puissance');
@@ -6,6 +7,7 @@ const zoneBandes = document.getElementById('bandes');
 const boutonEnregistrer = document.getElementById('enregistrer');
 const boutonRevenir = document.getElementById('revenir');
 const message = document.getElementById('message');
+const fenetreAPropos = document.getElementById('a-propos');
 let minuterieEssai = null;
 let reglageModifie = false;
 let travailEnCours = Promise.resolve();
@@ -120,7 +122,14 @@ async function ouvrir() {
   }
 }
 
+/** Ouvre l'à propos avec la version du logiciel, sans le zéro final. */
+async function ouvrirAPropos() {
+  document.getElementById('version').textContent = (await getVersion()).replace(/\.0$/, '');
+  fenetreAPropos.showModal();
+}
+
 document.addEventListener('input', prevoirEssai);
+document.getElementById('ouvrir-a-propos').addEventListener('click', ouvrirAPropos);
 boutonEnregistrer.addEventListener('click', () => afficherResultat('enregistrer', { reglage: lireReglageAffiche() }, 'Réglage enregistré.'));
 boutonRevenir.addEventListener('click', revenir);
 ouvrir();
