@@ -12,10 +12,10 @@ let minuterieEssai = null;
 let reglageModifie = false;
 let travailEnCours = Promise.resolve();
 
-/** Écrit un gain avec son signe et une virgule. */
+/** Écrit un gain avec son signe. */
 function ecrireGain(gain) {
   const signe = gain > 0 ? '+' : gain < 0 ? '−' : '';
-  return signe + Math.abs(gain).toFixed(1).replace('.', ',');
+  return signe + Math.abs(gain).toFixed(1);
 }
 
 /** Écrit une fréquence en hertz ou en kilohertz. */
@@ -77,7 +77,7 @@ function demander(commande, parametres) {
 async function essayerReglageAffiche() {
   try {
     await demander('essayer', { reglage: lireReglageAffiche() });
-    message.textContent = 'Essai en cours, pas encore enregistré.';
+    message.textContent = 'Preview only, not saved yet.';
   } catch (erreur) {
     message.textContent = erreur;
   }
@@ -106,9 +106,9 @@ async function afficherResultat(commande, parametres, confirmation) {
 /** Revient au réglage enregistré après un essai, sinon à celui d'avant le dernier enregistrement. */
 function revenir() {
   if (reglageModifie) {
-    return afficherResultat('annuler_essai', {}, 'Essai annulé, retour au réglage enregistré.');
+    return afficherResultat('annuler_essai', {}, 'Changes discarded, back to your saved settings.');
   }
-  return afficherResultat('revenir_au_precedent', {}, 'Réglage précédent remis en service.');
+  return afficherResultat('revenir_au_precedent', {}, 'Previous settings restored.');
 }
 
 /** Affiche le réglage enregistré à l'ouverture de la fenêtre. */
@@ -116,7 +116,7 @@ async function ouvrir() {
   try {
     const etat = await demander('lire_etat');
     afficherEtat(etat);
-    message.textContent = etat.barre_presente ? '' : "La barre n'est pas détectée. Allumez-la, puis rouvrez cette fenêtre.";
+    message.textContent = etat.barre_presente ? '' : "Soundbar not found. Turn it on, then reopen this window.";
   } catch (erreur) {
     message.textContent = erreur;
   }
@@ -130,6 +130,6 @@ async function ouvrirAPropos() {
 
 document.addEventListener('input', prevoirEssai);
 document.getElementById('ouvrir-a-propos').addEventListener('click', ouvrirAPropos);
-boutonEnregistrer.addEventListener('click', () => afficherResultat('enregistrer', { reglage: lireReglageAffiche() }, 'Réglage enregistré.'));
+boutonEnregistrer.addEventListener('click', () => afficherResultat('enregistrer', { reglage: lireReglageAffiche() }, 'Settings saved.'));
 boutonRevenir.addEventListener('click', revenir);
 ouvrir();

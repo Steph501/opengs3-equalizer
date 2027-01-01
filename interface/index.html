@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <title>OpenGS3 Equalizer</title>
@@ -9,9 +9,9 @@
 <body>
   <main>
     <section class="puissance" aria-labelledby="titre-puissance">
-      <h1 id="titre-puissance">Puissance
-        <button type="button" class="aide" aria-label="Aide sur la puissance" aria-describedby="aide-puissance">?</button>
-        <span role="tooltip" id="aide-puissance">Change la force du son sans toucher au volume de l'ordinateur. Trop haut, les passages forts grésillent.</span>
+      <h1 id="titre-puissance">Power
+        <button type="button" class="aide" aria-label="Help about power" aria-describedby="aide-puissance">?</button>
+        <span role="tooltip" id="aide-puissance">Makes the sound stronger or softer without touching the computer volume. Too high, loud passages will crackle.</span>
       </h1>
       <div class="ligne">
         <input type="range" id="puissance" step="0.1" aria-labelledby="titre-puissance">
@@ -19,31 +19,31 @@
       </div>
     </section>
     <section aria-labelledby="titre-timbre">
-      <h2 id="titre-timbre">Timbre
-        <button type="button" class="aide" aria-label="Aide sur le timbre" aria-describedby="aide-timbre">?</button>
-        <span role="tooltip" id="aide-timbre">Chaque colonne monte ou baisse une hauteur de son. À zéro, elle ne change rien.</span>
+      <h2 id="titre-timbre">Tone
+        <button type="button" class="aide" aria-label="Help about tone" aria-describedby="aide-timbre">?</button>
+        <span role="tooltip" id="aide-timbre">Each slider raises or lowers one frequency range. At zero, it changes nothing.</span>
       </h2>
       <div class="bandes" id="bandes"></div>
-      <div class="reperes" aria-hidden="true"><span>Grave</span><span>Aigu</span></div>
+      <div class="reperes" aria-hidden="true"><span>Bass</span><span>Treble</span></div>
     </section>
     <footer>
-      <button type="button" id="ouvrir-a-propos" class="aide" aria-label="À propos">i</button>
+      <button type="button" id="ouvrir-a-propos" class="aide" aria-label="About">i</button>
       <p id="message" role="status"></p>
-      <button type="button" id="revenir" disabled>Revenir au réglage précédent</button>
-      <button type="button" id="enregistrer" class="principal" disabled>Enregistrer</button>
+      <button type="button" id="revenir" disabled>Back to previous settings</button>
+      <button type="button" id="enregistrer" class="principal" disabled>Save</button>
     </footer>
   </main>
   <dialog id="a-propos" aria-labelledby="titre-a-propos">
     <h2 id="titre-a-propos">OpenGS3 Equalizer</h2>
     <p>Version <span id="version"></span></p>
-    <p>Puissance et timbre de la barre de son Sound Blaster GS3, sous Linux.</p>
+    <p>Power and tone for the Sound Blaster GS3 soundbar, on Linux.</p>
     <dl>
-      <dt>Auteur</dt><dd>Stéphane Mallet</dd>
-      <dt>Développement</dt><dd>Codé avec Claude Code</dd>
-      <dt>Licence</dt><dd>Logiciel libre, GNU GPL 3 ou ultérieure</dd>
+      <dt>Author</dt><dd>Stéphane Mallet</dd>
+      <dt>Development</dt><dd>Coded with Claude Code</dd>
+      <dt>License</dt><dd>Free software, GNU GPL 3 or later</dd>
     </dl>
-    <p class="mention">Logiciel indépendant, sans lien avec Creative.</p>
-    <form method="dialog"><button class="principal">Fermer</button></form>
+    <p class="mention">Independent software, not affiliated with Creative.</p>
+    <form method="dialog"><button class="principal">Close</button></form>
   </dialog>
   <template id="modele-bande">
     <label class="bande">

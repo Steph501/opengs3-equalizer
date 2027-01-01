@@ -1,16 +1,22 @@
 # OpenGS3 Equalizer
 
-Règle la puissance et le timbre d'une barre de son Sound Blaster GS3, et rend ce réglage permanent. Linux avec PipeWire et WirePlumber pour l'instant. Logiciel indépendant, sans lien avec Creative.
+Unofficial equalizer for the Creative Sound Blaster GS3 soundbar on Linux. It sets the power and the tone of the soundbar, and makes the settings permanent: nothing has to keep running.
 
-## Les dossiers
+It only works with this soundbar, over USB, with PipeWire and WirePlumber. Independent software, not affiliated with Creative.
 
-- `application/` : le logiciel construit, celui que le menu ouvre (hors de git).
-- `interface/` : la fenêtre (HTML, CSS, JavaScript).
-- `src-tauri/src/reglage.rs` : ce que l'on règle et ses limites.
-- `src-tauri/src/filtre.rs` : le calcul du son.
-- `src-tauri/src/memoire.rs` : l'enregistrement du réglage et du précédent.
-- `src-tauri/src/sortie_linux.rs` : tout ce qui est propre à Linux.
+## Build
 
-## Construire
+Install Rust, `libwebkit2gtk-4.1-dev` and `librsvg2-dev`, then run `cargo build --release` in `src-tauri`.
 
-`cargo build --release` dans `src-tauri`, avec Rust, `libwebkit2gtk-4.1-dev` et `librsvg2-dev`.
+## Folders
+
+- `application/`: the built program (not in git).
+- `interface/`: the window (HTML, CSS, JavaScript).
+- `src-tauri/src/reglage.rs`: the settings and their limits.
+- `src-tauri/src/filtre.rs`: the sound processing.
+- `src-tauri/src/memoire.rs`: saved and previous settings.
+- `src-tauri/src/sortie_linux.rs`: everything specific to Linux.
+
+## License
+
+GNU GPL 3 or later.

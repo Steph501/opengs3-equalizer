@@ -13,7 +13,7 @@ use std::{
 };
 use tauri::{AppHandle, Manager, State, Window, WindowEvent};
 
-const BARRE_ABSENTE: &str = "La barre n'est pas détectée. Est-elle allumée et branchée en USB ?";
+const BARRE_ABSENTE: &str = "Soundbar not found. Is it turned on and plugged in over USB?";
 
 /// Retient si le son entendu diffère du réglage enregistré.
 #[derive(Default)]
@@ -74,7 +74,7 @@ fn annuler_essai(application: AppHandle, essai: State<EssaiEnCours>) -> Result<E
 #[tauri::command(async)]
 fn revenir_au_precedent(application: AppHandle, essai: State<EssaiEnCours>) -> Result<Etat, String> {
     let configuration = situer_configuration(&application)?;
-    let precedent = memoire::lire_reglage_precedent(&configuration)?.ok_or("Il n'y a pas de réglage précédent.")?;
+    let precedent = memoire::lire_reglage_precedent(&configuration)?.ok_or("There are no previous settings.")?;
     enregistrer(application, precedent, essai)
 }
 
@@ -126,5 +126,5 @@ pub fn ouvrir_application() {
             }
         })
         .run(tauri::generate_context!())
-        .expect("La fenêtre de réglage ne s'ouvre pas");
+        .expect("The window could not be opened");
 }

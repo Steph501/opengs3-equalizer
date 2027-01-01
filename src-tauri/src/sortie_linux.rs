@@ -24,7 +24,7 @@ pub struct Barre {
 /// Cherche la barre parmi les sorties son, si elle est allumée.
 pub fn chercher_barre() -> Result<Option<Barre>, String> {
     let description = lancer("pw-dump", &[])?;
-    let objets: Vec<Value> = serde_json::from_str(&description).map_err(|erreur| format!("Réponse de PipeWire illisible : {erreur}"))?;
+    let objets: Vec<Value> = serde_json::from_str(&description).map_err(|erreur| format!("Unreadable answer from PipeWire: {erreur}"))?;
     let sortie = objets.iter().find(|objet| propriete_commence_par(objet, "node.name", NOM_DE_LA_SORTIE));
     let carte = objets
         .iter()
@@ -69,12 +69,12 @@ fn attendre_volume_dose_par_l_ordinateur() -> Result<(), String> {
             return Ok(());
         }
     }
-    Err("La barre n'est pas revenue après l'enregistrement.".into())
+    Err("The soundbar did not come back after saving.".into())
 }
 
 /// Met le volume interne de la barre au maximum.
 fn mettre_la_barre_a_plein_rendement() -> Result<(), String> {
-    let carte = chercher_numero_de_carte().ok_or("La carte son de la barre est introuvable.")?;
+    let carte = chercher_numero_de_carte().ok_or("The sound card of the soundbar was not found.")?;
     lancer("amixer", &["-q", "-c", &carte, "sset", "PCM", "100%"])?;
     Ok(())
 }
@@ -93,7 +93,7 @@ fn chercher_numero_de_carte() -> Option<String> {
 fn decrire_regle_permanente(traitement: &str) -> String {
     let traitement_entre_guillemets = json!(traitement);
     format!(
-        r#"# Écrit par « OpenGS3 Equalizer ». Le supprimer annule le réglage au prochain démarrage.
+        r#"# Written by OpenGS3 Equalizer. Delete this file to undo the settings at the next startup.
 monitor.alsa.rules = [
   {{ matches = [ {{ device.name = "~{NOM_DE_LA_CARTE}.*" }} ]
     actions = {{ update-props = {{ api.alsa.soft-mixer = true }} }} }}
@@ -122,9 +122,9 @@ fn lancer(commande: &str, arguments: &[&str]) -> Result<String, String> {
         .args(arguments)
         .stdin(Stdio::null())
         .output()
-        .map_err(|erreur| format!("{commande} ne se lance pas : {erreur}"))?;
+        .map_err(|erreur| format!("{commande} could not be started: {erreur}"))?;
     if !resultat.status.success() {
-        return Err(format!("{commande} a échoué : {}", String::from_utf8_lossy(&resultat.stderr).trim()));
+        return Err(format!("{commande} failed: {}", String::from_utf8_lossy(&resultat.stderr).trim()));
     }
     Ok(String::from_utf8_lossy(&resultat.stdout).into_owned())
 }

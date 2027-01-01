@@ -31,11 +31,11 @@ pub fn remplacer_reglage(dossier_de_configuration: &Path, nouveau: &Reglage) -> 
 /// Écrit un fichier en entier ou pas du tout.
 pub fn ecrire_fichier(chemin: &Path, contenu: &str) -> Result<(), String> {
     let brouillon = chemin.with_extension("brouillon");
-    let dossier = chemin.parent().ok_or("Dossier de configuration introuvable.")?;
+    let dossier = chemin.parent().ok_or("Configuration folder not found.")?;
     fs::create_dir_all(dossier)
         .and_then(|_| fs::write(&brouillon, contenu))
         .and_then(|_| fs::rename(&brouillon, chemin))
-        .map_err(|erreur| format!("Écriture impossible dans {} : {erreur}", chemin.display()))
+        .map_err(|erreur| format!("Cannot write to {}: {erreur}", chemin.display()))
 }
 
 /// Situe un fichier de l'application dans le dossier de configuration.
@@ -48,9 +48,9 @@ fn lire_reglage(chemin: &Path) -> Result<Option<Reglage>, String> {
     if !chemin.exists() {
         return Ok(None);
     }
-    let contenu = fs::read_to_string(chemin).map_err(|erreur| format!("Lecture impossible de {} : {erreur}", chemin.display()))?;
+    let contenu = fs::read_to_string(chemin).map_err(|erreur| format!("Cannot read {}: {erreur}", chemin.display()))?;
     let reglage: Reglage =
-        serde_json::from_str(&contenu).map_err(|erreur| format!("Réglage illisible dans {} : {erreur}", chemin.display()))?;
+        serde_json::from_str(&contenu).map_err(|erreur| format!("Unreadable settings in {}: {erreur}", chemin.display()))?;
     Ok(Some(reglage.borner()))
 }
 

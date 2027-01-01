@@ -48,7 +48,7 @@ pub fn decrire_traitement(reglage: &Reglage) -> Result<String, String> {
         liens.join(" ")
     );
     if traitement.len() > LONGUEUR_ACCEPTEE_PAR_PIPEWIRE {
-        return Err("Ce réglage est trop long pour PipeWire.".into());
+        return Err("These settings are too long for PipeWire.".into());
     }
     Ok(traitement)
 }

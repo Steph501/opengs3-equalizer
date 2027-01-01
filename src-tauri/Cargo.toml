@@ -2,7 +2,7 @@
 name = "opengs3-equalizer"
 version = "1.0.0"
 authors = ["Stéphane Mallet"]
-description = "Règle la puissance et le timbre d'une barre de son Sound Blaster GS3"
+description = "Unofficial equalizer for the Creative Sound Blaster GS3 soundbar on Linux"
 license = "GPL-3.0-or-later"
 edition = "2021"
 
