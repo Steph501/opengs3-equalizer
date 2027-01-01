@@ -60,6 +60,16 @@ fn enregistrer(application: AppHandle, reglage: Reglage, essai: State<EssaiEnCou
     decrire_etat(&configuration, true)
 }
 
+/// Annule l'essai et remet le réglage enregistré.
+#[tauri::command(async)]
+fn annuler_essai(application: AppHandle, essai: State<EssaiEnCours>) -> Result<Etat, String> {
+    let configuration = situer_configuration(&application)?;
+    let barre = sortie::chercher_barre()?.ok_or(BARRE_ABSENTE)?;
+    faire_entendre_reglage_enregistre(&configuration, &barre)?;
+    essai.0.store(false, Ordering::SeqCst);
+    decrire_etat(&configuration, true)
+}
+
 /// Remet en service le réglage d'avant le dernier enregistrement.
 #[tauri::command(async)]
 fn revenir_au_precedent(application: AppHandle, essai: State<EssaiEnCours>) -> Result<Etat, String> {
@@ -91,18 +101,23 @@ fn abandonner_essai(fenetre: &Window) -> Result<(), String> {
     if !essai_abandonne {
         return Ok(());
     }
-    let enregistre = memoire::lire_reglage_courant(&situer_configuration(fenetre.app_handle())?)?;
     match sortie::chercher_barre()? {
-        Some(barre) => sortie::faire_entendre(&barre, &filtre::decrire_traitement(&enregistre)?),
+        Some(barre) => faire_entendre_reglage_enregistre(&situer_configuration(fenetre.app_handle())?, &barre),
         None => Ok(()),
     }
+}
+
+/// Fait entendre le réglage enregistré.
+fn faire_entendre_reglage_enregistre(configuration: &Path, barre: &sortie::Barre) -> Result<(), String> {
+    let enregistre = memoire::lire_reglage_courant(configuration)?;
+    sortie::faire_entendre(barre, &filtre::decrire_traitement(&enregistre)?)
 }
 
 /// Ouvre la fenêtre de réglage.
 pub fn ouvrir_application() {
     tauri::Builder::default()
         .manage(EssaiEnCours::default())
-        .invoke_handler(tauri::generate_handler![lire_etat, essayer, enregistrer, revenir_au_precedent])
+        .invoke_handler(tauri::generate_handler![lire_etat, essayer, enregistrer, annuler_essai, revenir_au_precedent])
         .on_window_event(|fenetre, evenement| {
             if let WindowEvent::CloseRequested { .. } = evenement {
                 if let Err(erreur) = abandonner_essai(fenetre) {

@@ -7,6 +7,7 @@ const boutonEnregistrer = document.getElementById('enregistrer');
 const boutonRevenir = document.getElementById('revenir');
 const message = document.getElementById('message');
 let minuterieEssai = null;
+let reglageModifie = false;
 let travailEnCours = Promise.resolve();
 
 /** Écrit un gain avec son signe et une virgule. */
@@ -59,6 +60,7 @@ function afficherEtat(etat) {
   placerCurseur(curseurPuissance, etat.limites_puissance, etat.reglage.puissance);
   listerCurseursDeBande().forEach((curseur, rang) => placerCurseur(curseur, etat.limites_bande, etat.reglage.bandes[rang]));
   ecrireValeurs();
+  reglageModifie = false;
   boutonEnregistrer.disabled = !etat.barre_presente;
   boutonRevenir.disabled = !etat.barre_presente || !etat.retour_possible;
 }
@@ -82,12 +84,14 @@ async function essayerReglageAffiche() {
 /** Attend une pause du curseur avant de faire entendre le réglage. */
 function prevoirEssai() {
   ecrireValeurs();
+  reglageModifie = true;
+  boutonRevenir.disabled = boutonEnregistrer.disabled;
   clearTimeout(minuterieEssai);
   minuterieEssai = setTimeout(essayerReglageAffiche, DELAI_AVANT_ESSAI);
 }
 
-/** Lance une commande qui change le réglage enregistré. */
-async function changerReglageEnregistre(commande, parametres, confirmation) {
+/** Lance une commande et affiche le réglage qui en résulte. */
+async function afficherResultat(commande, parametres, confirmation) {
   clearTimeout(minuterieEssai);
   try {
     afficherEtat(await demander(commande, parametres));
@@ -95,6 +99,14 @@ async function changerReglageEnregistre(commande, parametres, confirmation) {
   } catch (erreur) {
     message.textContent = erreur;
   }
+}
+
+/** Revient au réglage enregistré après un essai, sinon à celui d'avant le dernier enregistrement. */
+function revenir() {
+  if (reglageModifie) {
+    return afficherResultat('annuler_essai', {}, 'Essai annulé, retour au réglage enregistré.');
+  }
+  return afficherResultat('revenir_au_precedent', {}, 'Réglage précédent remis en service.');
 }
 
 /** Affiche le réglage enregistré à l'ouverture de la fenêtre. */
@@ -109,6 +121,6 @@ async function ouvrir() {
 }
 
 document.addEventListener('input', prevoirEssai);
-boutonEnregistrer.addEventListener('click', () => changerReglageEnregistre('enregistrer', { reglage: lireReglageAffiche() }, 'Réglage enregistré.'));
-boutonRevenir.addEventListener('click', () => changerReglageEnregistre('revenir_au_precedent', {}, 'Réglage précédent remis en service.'));
+boutonEnregistrer.addEventListener('click', () => afficherResultat('enregistrer', { reglage: lireReglageAffiche() }, 'Réglage enregistré.'));
+boutonRevenir.addEventListener('click', revenir);
 ouvrir();
