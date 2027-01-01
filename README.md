@@ -1,6 +1,12 @@
-# OpenGS3 Equalizer
+# OpenGS3 Equalizer: Sound Blaster GS3 equalizer for Linux
 
-Unofficial equalizer for the Creative Sound Blaster GS3 soundbar on Linux. It sets the power and the tone of the soundbar, and makes the settings permanent: nothing has to keep running.
+Is your Creative Sound Blaster GS3 soundbar too quiet, thin or tinny on Linux? This unofficial equalizer makes it louder at low volume and lets you shape its tone with ten bands. Your settings are permanent, and nothing has to keep running.
+
+![OpenGS3 Equalizer window: a power slider and ten equalizer bands from 32 Hz to 16 kHz](docs/screenshot.png)
+
+- **Power**: more or less sound, without moving the computer volume.
+- **Tone**: ten bands, from 32 Hz to 16 kHz, heard as you move them.
+- **Only the soundbar**: your headphones and other outputs are left alone.
 
 It only works with this soundbar, over USB, with PipeWire and WirePlumber. Independent software, not affiliated with Creative.
 
@@ -74,6 +80,7 @@ Not supported yet. The window would work there, but the part that changes the so
 
 ## Folders
 
+- `docs/`: the picture above.
 - `interface/`: the window (HTML, CSS, JavaScript).
 - `src-tauri/src/reglage.rs`: the settings and their limits.
 - `src-tauri/src/filtre.rs`: the sound processing.
