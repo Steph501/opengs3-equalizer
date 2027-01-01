@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Réglage de la barre</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="reglage.js" defer></script>
+</head>
+<body>
+  <main>
+    <section class="puissance" aria-labelledby="titre-puissance">
+      <h1 id="titre-puissance">Puissance
+        <button type="button" class="aide" aria-label="Aide sur la puissance" aria-describedby="aide-puissance">?</button>
+        <span role="tooltip" id="aide-puissance">Change la force du son sans toucher au volume de l'ordinateur. Trop haut, les passages forts grésillent.</span>
+      </h1>
+      <div class="ligne">
+        <input type="range" id="puissance" step="0.1" aria-labelledby="titre-puissance">
+        <output for="puissance" id="valeur-puissance"></output>
+      </div>
+    </section>
+    <section aria-labelledby="titre-timbre">
+      <h2 id="titre-timbre">Timbre
+        <button type="button" class="aide" aria-label="Aide sur le timbre" aria-describedby="aide-timbre">?</button>
+        <span role="tooltip" id="aide-timbre">Chaque colonne monte ou baisse une hauteur de son. À zéro, elle ne change rien.</span>
+      </h2>
+      <div class="bandes" id="bandes"></div>
+      <div class="reperes" aria-hidden="true"><span>Grave</span><span>Aigu</span></div>
+    </section>
+    <footer>
+      <p id="message" role="status"></p>
+      <button type="button" id="revenir" disabled>Revenir au réglage précédent</button>
+      <button type="button" id="enregistrer" class="principal" disabled>Enregistrer</button>
+    </footer>
+  </main>
+  <template id="modele-bande">
+    <label class="bande">
+      <output></output>
+      <input type="range" step="0.1">
+      <span class="frequence"></span>
+    </label>
+  </template>
+</body>
+</html>

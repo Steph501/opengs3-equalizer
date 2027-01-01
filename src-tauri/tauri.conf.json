@@ -1,0 +1,14 @@
+{
+  "productName": "Réglage de la barre",
+  "version": "0.1.0",
+  "identifier": "org.reglagebarreson.application",
+  "build": { "frontendDist": "../interface" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      { "title": "Réglage de la barre", "width": 900, "height": 620, "minWidth": 720, "minHeight": 580 }
+    ],
+    "security": { "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost" }
+  },
+  "bundle": { "active": false, "icon": ["icons/icon.png"] }
+}
